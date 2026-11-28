@@ -90,6 +90,16 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
 
+    <mat-paginator
+      [length]="totalMedicos()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="opcionesPagina"
+      (page)="onPage($event)"
+      showFirstLastButtons
+      aria-label="Seleccionar página de médicos">
+    </mat-paginator>
+
   </mat-card-content>
 </div>
   <mat-card-footer class="flex justify-end p-3">

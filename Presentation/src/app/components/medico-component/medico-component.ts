@@ -1,4 +1,5 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,7 +22,7 @@ type FilterForm = {
 @Component({
   imports: [MatCardModule, MatButtonModule, MatIconModule, MatTableModule, 
     MatDialogModule, MatExpansionModule, MatFormFieldModule, MatInputModule,
-  FormField],
+  FormField, MatPaginatorModule],
   selector: 'app-medico-component',
   styleUrl: './medico-component.css',
   templateUrl: './medico-component.html',
@@ -42,6 +43,12 @@ export class MedicoComponent implements OnInit {
   private readonly srvPrint = inject(PrintService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
+
+  // Paginación
+  readonly opcionesPagina = [5, 10, 20];
+  pageIndex = signal(0);
+  pageSize = signal(5);
+  totalMedicos = computed(() => this.srvMedico.medicos.value()?.pagination?.total ?? 0);
 
   objFilter = signal<FilterForm>({
     nombre : '',
@@ -89,7 +96,13 @@ export class MedicoComponent implements OnInit {
     this.filtrarMedicos();
   }
   private filtrarMedicos() {
+    this.pageIndex.set(0); // el servicio también vuelve al offset 0
     this.srvMedico.filtrar(this.filtro);
+  }
+  onPage(evento: PageEvent) {
+    this.pageIndex.set(evento.pageIndex);
+    this.pageSize.set(evento.pageSize);
+    this.srvMedico.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
   private alertar(icono: string, mensaje: string, textoAceptar: string) {
     this.dialog.open(DialogoGeneral, {
@@ -148,6 +161,11 @@ export class MedicoComponent implements OnInit {
     this.mostrarDialogo('Nuevo Médico');
   }
   onEdit(id: number) {
+    // Mismo id que la última vez: la señal no cambia, así que se fuerza la recarga
+    // (status pasa a 'reloading' y luego a 'resolved', y el effect vuelve a abrir el diálogo con datos frescos)
+    if (this.buscarID() === id) {
+      this.srvMedico.medicoPorId.reload();
+    }
     this.buscarID.set(id);
 
     this.srvMedico.buscarPorId(id);
@@ -171,8 +189,7 @@ export class MedicoComponent implements OnInit {
       fila.nombre_completo,
       fila.especialidad_nombre ?? '',
       fila.licencia ?? '',
-      fila.telefono ?? '',
-      fila.username ?? ''
+      fila.telefono ?? ''
     ]);
     this.srvPrint.print(columnas, filas, 'Catálogo de médicos');
   }

@@ -47,8 +47,8 @@ class Medico {
                 422);
         }
         $params = $request->getQueryParams();
-        $name = trim ((string) ($params['nombre'] ?? $params['nombre_completo']));
-        $license = trim ((string) ($params['licencia'] ?? $params['cedula']));
+        $name = trim ((string) ($params['nombre'] ?? $params['nombre_completo'] ?? ''));
+        $license = trim ((string) ($params['licencia'] ?? $params['cedula'] ?? ''));
         $speciality = trim ((string) ($params['especialidad'] ?? null));
 
         $query = MedicoModel::query()

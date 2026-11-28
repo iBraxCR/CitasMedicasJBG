@@ -60,7 +60,7 @@ class Medico {
             $data = json_decode($body, true);
 
             if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
-                return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']]);
+                return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 422);
             }
             $errors = (new MedicoValidator())->validate($data);
             if ($errors !== []) {
@@ -69,8 +69,7 @@ class Medico {
             $dataService = $this->container->get(DataService::class);
             
             $upstream = $dataService->post('medicos', json_encode($data, JSON_THROW_ON_ERROR));
-            return $this->json($response, json_decode((string) $upstream->getBody(), true),
-                $upstream->getStatusCode() );
+            return $this->proxy($response, $upstream);
 
         } catch (ConnectException){
             return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
@@ -86,8 +85,7 @@ class Medico {
             $body = (string) $request->getBody();
             $upstream = $dataService->put('medicos/' . rawurlencode($args['id']), $body);
 
-            return $this->json($response, json_decode((string) $upstream->getBody(), true),
-                $upstream->getStatusCode() );
+            return $this->proxy($response, $upstream);
 
         } catch (ConnectException){
             return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
@@ -103,8 +101,7 @@ class Medico {
             
             $upstream = $dataService->delete('medicos/' . rawurlencode($args['id']));
 
-            return $this->json($response, json_decode((string) $upstream->getBody(), true),
-                $upstream->getStatusCode() );
+            return $this->proxy($response, $upstream);
 
         } catch (ConnectException){
             return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
@@ -113,6 +110,14 @@ class Medico {
             return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos'], 502);
         }
     }  
+
+    private function proxy(Response $response, Response $upstream): Response {
+        // Reenvía la respuesta de la capa de datos tal cual (aunque no sea JSON válido)
+        $response->getBody()->write((string) $upstream->getBody());
+        return $response
+            ->withHeader('Content-Type', $upstream->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
+            ->withStatus($upstream->getStatusCode());
+    }
 
     private function json(Response $response, array $payload, int $status): Response {
         $response->getBody()->write(json_encode(

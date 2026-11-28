@@ -56,8 +56,13 @@ CREATE TABLE citas (
     fecha_hora DATETIME NOT NULL,
     estado ENUM('Programada', 'Completada', 'Cancelada') DEFAULT 'Programada',
     motivo TEXT,
+    -- 1 solo cuando la cita está Programada; NULL en otro caso (UNIQUE admite varios NULL),
+    -- así un horario cancelado o completado puede volver a agendarse
+    slot_activo TINYINT GENERATED ALWAYS AS (IF(estado = 'Programada', 1, NULL)) STORED,
     FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
-    FOREIGN KEY (medico_id) REFERENCES medicos(id)
+    FOREIGN KEY (medico_id) REFERENCES medicos(id),
+    -- evita dos citas programadas del mismo médico a la misma hora (incluso con peticiones simultáneas)
+    UNIQUE KEY uq_cita_medico_horario (medico_id, fecha_hora, slot_activo)
 );
 
 -- Procedimiento Almacenado: Agendar Cita con validación

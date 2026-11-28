@@ -14,7 +14,7 @@ export const routes: Routes = [
         .then(m => m.Login)
     },
     { path: 'medico',
-        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico]},  //Solo admin y medico
+        canActivate: [authGuard], data: {roles: [Roles.Admin]},  //Solo admin (el backend solo le permite a él crear/editar médicos)
         loadComponent: () => import('./components/medico-component/medico-component')
         .then(m => m.MedicoComponent)
     },
@@ -23,6 +23,9 @@ export const routes: Routes = [
         loadComponent: () => import('./components/paciente-component/paciente-component')
         .then(m => m.PacienteComponent)
     },    
+    { path: '403', loadComponent: () => import ('./components/error403-component/error403-component')
+        .then(m => m.Error403Component)
+    },
     { path: '**', loadComponent: () => import ('./components/error404-component/error404-component')
         .then(m => m.Error404Component)
     },    

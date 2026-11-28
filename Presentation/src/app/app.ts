@@ -1,4 +1,4 @@
-import { Component, HostListener, signal, inject } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { map } from 'rxjs';
@@ -14,6 +14,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTableModule } from '@angular/material/table';
 import { AuthService } from './shared/services/auth.service';
+import { Roles } from './shared/models/roles';
 
 type MenuItem = {
   label : string;
@@ -46,15 +47,13 @@ export class App {
     { initialValue: false }
   );
   menuItems = signal<MenuItem[]>([
-    {label: 'Inicio', icon: 'home', route:'home', rol :[0, 1 , 2, 3]},
-    {label: 'Medicos', icon: 'group', route:'medico', rol : [0, 1, 3]},
-    {label: 'Pacientes', icon: 'person', route:'paciente', rol :[0, 1]},
-    {label: 'Nueva Cita', icon: 'calendar_month', route:'cita', rol :[0, 1]},
-    {label: 'Cancelar Cita', icon: 'event_busy', route: 'cancelarcita', rol: [0, 1, 2]}
+    // rol: roles que ven la opción (deben coincidir con data.roles de app.routes.ts)
+    {label: 'Inicio', icon: 'home', route:'home', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
+    {label: 'Medicos', icon: 'group', route:'medico', rol : [Roles.Admin]},
+    {label: 'Pacientes', icon: 'person', route:'paciente', rol :[Roles.Admin, Roles.Medico]},
+    {label: 'Nueva Cita', icon: 'calendar_month', route:'cita', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
+    {label: 'Cancelar Cita', icon: 'event_busy', route: 'cancelarcita', rol: [Roles.Admin, Roles.Medico, Roles.Paciente]}
   ]);
-  @HostListener("window:beforeunload") unloadHandler() {
-    this.loggout()
-  }
   loggout(){
     this.authService.loggout();
   }

@@ -40,8 +40,8 @@ POST http://localhost:9090/api/auth/login
 Content-Type: application/json
 
 {
-    "username": "luiswest5",
-    "password": "secure1D#"
+    "username": "admin",
+    "password": "admin"
 }
 ###
 

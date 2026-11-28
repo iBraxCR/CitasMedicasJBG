@@ -51,7 +51,8 @@ login(datos : LoginForm) {
      this.srvAuth.login(datos)
       .subscribe({
         next: (res) => {
-          if (res && res !== 401) {
+          // login() emite true si tuvo éxito, o el código de estado HTTP si falló
+          if (res === true) {
             this.dialogRef.close();
             this.router.navigate(['/home']);
           } else {

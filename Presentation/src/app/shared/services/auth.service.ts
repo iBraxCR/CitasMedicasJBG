@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, map, of, tap } from 'rxjs';
+import { catchError, finalize, map, of, tap } from 'rxjs';
 
 import { IToken } from '../models/interfaces';
 import { LoginForm } from '../models/interfaces';
@@ -10,6 +10,8 @@ import { User } from '../models/user-model';
 import { environment } from '../../../environments/environment';
 
 const API_URL = environment.servidor + '/auth';
+// Renovar la sesión si al token le quedan 5 min o menos y hay actividad (peticiones HTTP)
+const UMBRAL_REFRESCO_S = 300;
 
 @Service()
 
@@ -18,9 +20,11 @@ export class AuthService {
   private http = inject(HttpClient);
   private readonly srvTokens = inject(TokenService);
   private readonly router = inject(Router);
-  public userActualS = signal(new User);
+  // al recargar con sesión vigente, el usuario y su rol se toman del token
+  public userActualS = signal(this.isLoggedIn() ? this.userActual : new User());
   public sesionActiva = signal(this.isLoggedIn());
   private timerExp?: ReturnType<typeof setTimeout>;
+  private refrescando = false; // evita enviar varios PATCH de refresco a la vez
 
   constructor() {
     // al recargar la página con una sesión vigente, reprogramar el cierre
@@ -98,7 +102,8 @@ export class AuthService {
     }
   }
   public refreshSession() : any {
-    if (this.isLoggedIn() && this.srvTokens.tokenTimeToExp() <= 20) {
+    if (!this.refrescando && this.isLoggedIn() && this.srvTokens.tokenTimeToExp() <= UMBRAL_REFRESCO_S) {
+      this.refrescando = true;
       //console.log('[auth] refrescando sesión');
       return this.http.patch<IToken>(`${API_URL}/refresh-session/${this.userActual.id}`,
         {tkRef: this.srvTokens.refreshToken})
@@ -112,7 +117,8 @@ export class AuthService {
           map(() => true),
           catchError((error) => {
             return of (error.status);
-          })
+          }),
+          finalize(() => this.refrescando = false)
         )
     }
     return of(false);

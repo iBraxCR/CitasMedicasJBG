@@ -132,7 +132,7 @@ class Paciente {
                         ->value('id');
 
                     if ($roleId === null) {
-                        throw new RuntimeException('El rol Paciente no está configurado.');
+                        throw new \RuntimeException('El rol Paciente no está configurado.');
                     }
                     $user = User::create([
                         'username' => $username,

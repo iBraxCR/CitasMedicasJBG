@@ -22,16 +22,18 @@ interface RespuestaMedico {
 export class MedicoService {
   private readonly parametros = signal<ParametrosMedico | null>(null);
   private readonly medicoId = signal<number | null>(null);
+  private readonly pagina = signal({ offset: 0, limit: 5 });
   private readonly http = inject(HttpClient);
-  
+
   readonly medicos = httpResource<RespuestaMedicos>(() => {
     const parametros = this.parametros();
+    const { offset, limit } = this.pagina();
     if (parametros === null) {
       return undefined;
     }
 
     return {
-      url:  `${_SERVIDOR}/medicos/filter/0/5`,
+      url:  `${_SERVIDOR}/medicos/filter/${offset}/${limit}`,
       params: parametros,
     };
   });
@@ -42,8 +44,14 @@ export class MedicoService {
   });
 
   filtrar(parametros: ParametrosMedico): void {
+    // un filtro nuevo vuelve a la primera página (se conserva el tamaño de página)
+    this.pagina.update((p) => ({ ...p, offset: 0 }));
     // ...parametros usando el operador spread para crear un nuevo objeto y evitar mutaciones
     this.parametros.set({ ...parametros });
+  }
+
+  paginar(offset: number, limit: number): void {
+    this.pagina.set({ offset, limit });
   }
 
   buscarPorId(id: number): void {

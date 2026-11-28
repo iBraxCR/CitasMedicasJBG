@@ -22,9 +22,7 @@ export class PrintService {
             // hora actual formato ISO 8601, (2026-11-08T02:31:41.104Z) 
             // Z formato UTC, reemplazando ":" y "." por "-" para que sea un nombre de archivo válido
             const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-            const hoy = new Date();
-//            const nombreArchivo = hoy.getDate() + hoy.getMonth() + hoy.getFullYear() + hoy.getTime() + '.pdf';
-            doc.save(`reporte-${timestamp}`);
+            doc.save(`reporte-${timestamp}.pdf`);
         } else {
             doc.output("dataurlnewwindow");
         }

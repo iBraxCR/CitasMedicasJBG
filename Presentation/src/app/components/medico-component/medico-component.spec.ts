@@ -355,8 +355,8 @@ describe('MedicoComponent', () => {
       expect(srvPrint.print).toHaveBeenCalledWith(
         ['Id', 'Nombre', 'Especialidad', 'Licencia', 'Teléfono'],
         [
-          ['1', 'Ana Médica', 'Cardiología', 'LIC-123', '8888-1234', 'ana'],
-          ['2', 'Sin Datos', '', '', '', ''],
+          ['1', 'Ana Médica', 'Cardiología', 'LIC-123', '8888-1234'],
+          ['2', 'Sin Datos', '', '', ''],
         ],
         'Catálogo de médicos',
       );

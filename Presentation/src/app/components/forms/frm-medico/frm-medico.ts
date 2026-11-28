@@ -66,7 +66,7 @@ export class FrmMedico implements OnInit {
     });
 
     required(s.nombre_completo, {message: "El nombe es requerido"});
-    minLength(s.nombre_completo, 6, {message: "El nombre debe tener al menos 11 caracteres"});
+    minLength(s.nombre_completo, 11, {message: "El nombre debe tener al menos 11 caracteres"});
     maxLength(s.nombre_completo, 150, {message: "El nombre no puede tener más de 150 caracteres"});
     matchesPattern(s.nombre_completo, /^[A-Za-zÑñÁÉÍÓÚáéíóú]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóú]{2,}){1,3}$/, "Formato de nombre inválido");
 /*     pattern(s.nombre_completo, /^[A-Za-zÑñÁÉÍÓÚáéíóú]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóú]{2,}){1,3}$/, 
@@ -84,10 +84,10 @@ export class FrmMedico implements OnInit {
       required(s.password!, {message: 'Contraseña es requerido'});
       minLength(s.password!, 8, {message: "La contraseña debe tener al menos 8 caracteres"});
       maxLength(s.password!, 64, {message: "La contraseña no puede tener más de 64 caracteres"});
-      matchesPattern(s.password!, /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/, "Formato de usuario inválido");
+      matchesPattern(s.password!, /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/, "La contraseña debe incluir mayúscula, minúscula, número y símbolo (#$@*)");
     }
 
-    matchesPattern(s.telefono!, /^[2-9][0-9]{3}-[0-9]{4}$/, "Formato de teléfono inválido")
+    matchesPattern(s.telefono!, /^[2-9][0-9]{3}-[0-9]{4}$/, "Formato de teléfono inválido", true); // opcional, igual que en el backend
     //pattern(s.telefono!, /^[2-9][0-9]{3}-[0-9]{4}$/, {message: 'Formato de teléfono inválido'});
 
   }, {

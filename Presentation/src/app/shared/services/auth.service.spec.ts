@@ -243,7 +243,7 @@ describe('AuthService', () => {
       httpTesting.expectNone(() => true);
     });
 
-    it('con el token lejos de vencer (> 20 s): emite false y no llama al API', () => {
+    it('con el token lejos de vencer (> 5 min): emite false y no llama al API', () => {
       guardarSesion(tokenQueVenceEn(3600));
       const service = crearServicio();
       let resultado: unknown;
@@ -254,7 +254,7 @@ describe('AuthService', () => {
       httpTesting.expectNone(`${API}/refresh-session/7`);
     });
 
-    it('con el token por vencer (<= 20 s): hace PATCH con el refresh token', () => {
+    it('con el token por vencer (<= 5 min): hace PATCH con el refresh token', () => {
       guardarSesion(tokenQueVenceEn(15), 'refresh-viejo');
       const service = crearServicio();
 

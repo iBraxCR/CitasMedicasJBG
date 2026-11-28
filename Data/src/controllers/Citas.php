@@ -38,6 +38,9 @@ class Citas
             $result = $eloquent->connection()->selectOne('SELECT @resultado AS resultado');
             $message = (string) ($result->resultado ?? '');
         } catch (QueryException $exception) {
+            if ($this->esDuplicado($exception)) {
+                return $this->json($response, ['error' => 'El médico ya tiene una cita programada en ese horario.'], 409);
+            }
             return $this->json($response, [
                 'error' => 'No fue posible agendar la cita. Verifique que el paciente y el médico existan.',
             ], 422);
@@ -105,12 +108,21 @@ class Citas
             $cita->fill($changes);
             $cita->save();
         } catch (QueryException $exception) {
+            if ($this->esDuplicado($exception)) {
+                return $this->json($response, ['error' => 'El médico ya tiene una cita programada en ese horario.'], 409);
+            }
             return $this->json($response, [
                 'error' => 'No fue posible actualizar la cita. Verifique que el paciente y el médico existan.',
             ], 422);
         }
 
         return $this->json($response, ['data' => $cita->toArray()], 200);
+    }
+
+    // 1062 = violación de índice único (uq_cita_medico_horario)
+    private function esDuplicado(QueryException $exception): bool
+    {
+        return (int) ($exception->errorInfo[1] ?? 0) === 1062;
     }
 
 
