@@ -30,6 +30,7 @@ class Medico {
 
         $medicos = MedicoModel::query()
             ->select(['id', 'especialidad_id', 'nombre_completo', 'licencia', 'telefono'])
+            ->orderBy('nombre_completo')
             ->get()
             ->toArray();
         return $this->json($response, ['data' => $medicos], 200);
@@ -54,6 +55,7 @@ class Medico {
         $query = MedicoModel::query()
             ->select([
                 'medicos.id',
+                'medicos.usuario_id',
                 'medicos.nombre_completo',
                 'medicos.especialidad_id',
                 'especialidades.nombre as especialidad_nombre',

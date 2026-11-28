@@ -18,7 +18,8 @@ class Paciente {
         $this->container->get('eloquent');
         if (isset($args['id'])) {
             $paciente = PacienteModel::query()
-                ->select(['id', 'cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'])
+                ->select(['pacientes.id', 'pacientes.usuario_id', 'usuarios.username', 'cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'])
+                ->leftJoin('usuarios', 'pacientes.usuario_id', '=', 'usuarios.id')
                 ->find($args['id']);
             if ($paciente === null) {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
@@ -29,6 +30,7 @@ class Paciente {
 
         $pacientes = PacienteModel::query()
             ->select(['id', 'cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'])
+            ->orderBy('nombre_completo')
             ->get()
             ->toArray();
         return $this->json($response, ['data' => $pacientes], 200);
@@ -53,11 +55,14 @@ class Paciente {
         $query = PacienteModel::query()
             ->select([
                 'pacientes.id',
+                'pacientes.usuario_id',
+                'usuarios.username',
                 'pacientes.cedula',
                 'pacientes.nombre_completo',
                 'pacientes.fecha_nacimiento',
                 'pacientes.telefono',
-            ]);
+            ])
+            ->leftJoin('usuarios', 'pacientes.usuario_id', '=', 'usuarios.id');
         if ($name !== '') {
             $query->where('pacientes.nombre_completo', 'like', "%{$name}%");
         }
@@ -175,8 +180,6 @@ class Paciente {
 
             $data = $request->getParsedBody();
             $data = is_array($data) ? $data : [];
-/*             var_dump($data); // Debugging line to inspect the parsed body data
-            die(); // Stop execution for debugging purposes */
 
             if (isset($data['nombre_completo'])) {
                 $fullName = trim((string) $data['nombre_completo']);
@@ -185,7 +188,14 @@ class Paciente {
                 }
                 $paciente->nombre_completo = $fullName;
             }
-            if (isset($data['telefono'])) {
+            if (isset($data['cedula'])) {
+                $cedula = trim((string) $data['cedula']);
+                if ($cedula === '' || mb_strlen($cedula) > 20) {
+                    return $this->json($response, ['error' => 'Cédula inválida.'], 422);
+                }
+                $paciente->cedula = $cedula;
+            }
+            if (array_key_exists('telefono', $data)) {
                 $phone = trim((string) $data['telefono']);
                 if ($phone !== '' && mb_strlen($phone) > 20) {
                     return $this->json($response, ['error' => 'Teléfono inválido.'], 422);
@@ -200,7 +210,14 @@ class Paciente {
                 $paciente->fecha_nacimiento = $birth_date;
             }
 
-            $paciente->save();
+            try {
+                $paciente->save();
+            } catch (QueryException $exception) {
+                if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+                    return $this->json($response, ['error' => 'La cédula ya está registrada.'], 409);
+                }
+                throw $exception;
+            }
 
             return $this->json($response, ['data' => $paciente->toArray()], 200);
         }
@@ -215,19 +232,30 @@ class Paciente {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
             }
 
-            // Verificar si el paciente tiene citas asignadas
-            $citasCount = $eloquent->table('citas')
+            // No se elimina un paciente con citas Programada
+            $citasProgramadas = $eloquent->table('citas')
                 ->where('paciente_id', $paciente->id)
+                ->where('estado', 'Programada')
                 ->count();
-
-            if ($citasCount > 0) {
-                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas asignadas.'], 409);
+            if ($citasProgramadas > 0) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas programadas. Cancélelas primero.'], 409);
+            }
+            // Las citas Completada son historial clínico y no se borran (RN-07)
+            $citasHistorial = $eloquent->table('citas')
+                ->where('paciente_id', $paciente->id)
+                ->where('estado', 'Completada')
+                ->count();
+            if ($citasHistorial > 0) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas completadas en su historial.'], 409);
             }
 
-            $eloquent->connection()->transaction(static function () use ($paciente): void {
+            $eloquent->connection()->transaction(static function () use ($paciente, $eloquent): void {
                 // Obtener el ID del usuario asociado antes de eliminar el paciente
                 $usuarioId = $paciente->usuario_id;
                 
+                // Las citas Canceladas no son historial: se eliminan junto con el paciente
+                $eloquent->table('citas')->where('paciente_id', $paciente->id)->where('estado', 'Cancelada')->delete();
+
                 // Eliminar el paciente
                 $paciente->delete();
                 

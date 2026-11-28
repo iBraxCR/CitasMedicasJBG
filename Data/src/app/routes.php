@@ -38,12 +38,26 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Paciente::class . ':delete');
     });
     $api->group('/citas', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter');
         $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente');
         $endpoint->get('/medico/{id}', Citas::class . ':readMedico');
+        $endpoint->get('/{id}', Citas::class . ':read');
         $endpoint->post('', Citas::class . ':create');
         $endpoint->put('/{id}', Citas::class . ':update'); //modificar cita: fecha/hora, doctor, paciente
         $endpoint->patch('/cancel/{id}', Citas::class . ':cancel'); //cancelar cita
         $endpoint->patch('/estado/{id}', Citas::class . ':updateEstado'); //actualizar estado de la cita
         $endpoint->delete('/{id}', Citas::class . ':delete');
+    });
+    $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id}]', Administrador::class . ':read');
+        $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
+        $endpoint->post('', Administrador::class . ':create');
+        $endpoint->put('/{id}', Administrador::class . ':update');
+        $endpoint->delete('/{id}', Administrador::class . ':delete');
+    });
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/{id}/perfil', Usuario::class . ':perfil');
+        $endpoint->patch('/password/{id}', Usuario::class . ':changePassword');
+        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword');
     });
 });

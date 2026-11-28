@@ -20,6 +20,11 @@ class CitasModel extends Model
         'motivo',
     ];
 
+    // Columna generada para el índice único de horario; no forma parte de la API
+    protected $hidden = [
+        'slot_activo',
+    ];
+
     protected $casts = [
         'id' => 'integer',
         'paciente_id' => 'integer',
