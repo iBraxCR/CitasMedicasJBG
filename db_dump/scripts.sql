@@ -164,20 +164,20 @@ INSERT INTO especialidades (nombre) VALUES
 
 -- ---------------------------------------------------------------------
 -- Datos de prueba (contraseñas en SUPUESTOS.md; aquí solo se guarda el hash bcrypt)
---   admin001   / Admin123#      (Admin)
---   admin002   / Admin123#      (Admin)
---   medico01   / Medico123#     (Médico)
---   medico02   / Medico123#     (Médico)
---   paciente01 / Paciente123#   (Paciente)
---   paciente02 / Paciente123#   (Paciente)
+--   admin001   / 1234           (Admin)
+--   admin002   / 1234           (Admin)
+--   medico01   / 1234           (Médico)
+--   medico02   / 1234           (Médico)
+--   paciente01 / 1234           (Paciente)
+--   paciente02 / 1234           (Paciente)
 -- ---------------------------------------------------------------------
 INSERT INTO usuarios (id, username, password, rol_id, activo) VALUES
-    (1, 'admin001',   '$2y$10$ci.U7XdX9xEV.K28MDRB0OH9RU8Et3U.NWpHuggtBx9U5d9lAAunG', 1, 1),
-    (2, 'admin002',   '$2y$10$ci.U7XdX9xEV.K28MDRB0OH9RU8Et3U.NWpHuggtBx9U5d9lAAunG', 1, 1),
-    (3, 'medico01',   '$2y$10$vBhOBe5Ci3xgSH.8D6Z4j.TgQi41cv5APH9KWi6d6zJuS2viw4.I.', 2, 1),
-    (4, 'medico02',   '$2y$10$vBhOBe5Ci3xgSH.8D6Z4j.TgQi41cv5APH9KWi6d6zJuS2viw4.I.', 2, 1),
-    (5, 'paciente01', '$2y$10$JN7U4M1aH915RNKeP43H0e4OCN1iFkKhWc81l3wBwxzBK2EibfnQS', 3, 1),
-    (6, 'paciente02', '$2y$10$JN7U4M1aH915RNKeP43H0e4OCN1iFkKhWc81l3wBwxzBK2EibfnQS', 3, 1);
+    (1, 'admin001',   '$2y$10$kDMeGW0HEd9aUQ3KGepdi.PfOZpTlLZU9/9KVfoYu7tEc3Rbgj0Vm', 1, 1),
+    (2, 'admin002',   '$2y$10$kDMeGW0HEd9aUQ3KGepdi.PfOZpTlLZU9/9KVfoYu7tEc3Rbgj0Vm', 1, 1),
+    (3, 'medico01',   '$2y$10$kDMeGW0HEd9aUQ3KGepdi.PfOZpTlLZU9/9KVfoYu7tEc3Rbgj0Vm', 2, 1),
+    (4, 'medico02',   '$2y$10$kDMeGW0HEd9aUQ3KGepdi.PfOZpTlLZU9/9KVfoYu7tEc3Rbgj0Vm', 2, 1),
+    (5, 'paciente01', '$2y$10$kDMeGW0HEd9aUQ3KGepdi.PfOZpTlLZU9/9KVfoYu7tEc3Rbgj0Vm', 3, 1),
+    (6, 'paciente02', '$2y$10$kDMeGW0HEd9aUQ3KGepdi.PfOZpTlLZU9/9KVfoYu7tEc3Rbgj0Vm', 3, 1);
 
 INSERT INTO administradores (id, usuario_id, nombre_completo) VALUES
     (1, 1, 'Laura Jimenez Mora'),
