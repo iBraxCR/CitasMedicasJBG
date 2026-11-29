@@ -58,6 +58,15 @@ export class MedicoService {
     this.medicoId.set(id);
   }
 
+  /** Lista completa (para los selects del formulario de citas). */
+  listarTodos() {
+    return this.http.get<{ data: MedicoModel[] }>(`${_SERVIDOR}/medicos`);
+  }
+
+  eliminar(id: number) {
+    return this.http.delete<{ message: string }>(`${_SERVIDOR}/medicos/${id}`);
+  }
+
  guardar(datos: MedicoCreateInput, id?: number) {
     if (id !== undefined) { //Modificando el cliente
       return this.http.put<any>(`${_SERVIDOR}/medicos/${id}`, datos);
