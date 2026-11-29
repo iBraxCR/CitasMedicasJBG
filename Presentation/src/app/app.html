@@ -31,12 +31,11 @@
 
                 @for(item of menuItems(); track item.label) {
                     @if (item.rol.includes(authService.userActualS().rol_id)) {
-                        <mat-list-item >
-                            <a href="" [routerLink]="item.route" (click)="isMobile() && sidenav.close()">
-                                <mat-icon>{{item.icon}}</mat-icon>
-                                {{item.label}}
-                            </a>
-                        </mat-list-item>
+                        <!-- toda la fila es el enlace, no solo el texto -->
+                        <a mat-list-item [routerLink]="item.route" (click)="isMobile() && sidenav.close()">
+                            <mat-icon>{{item.icon}}</mat-icon>
+                            {{item.label}}
+                        </a>
                     }
                 }
             </mat-nav-list>

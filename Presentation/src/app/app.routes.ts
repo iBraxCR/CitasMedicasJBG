@@ -19,10 +19,25 @@ export const routes: Routes = [
         .then(m => m.MedicoComponent)
     },
     { path: 'paciente',
-        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico]},  //Solo admin y medico
+        canActivate: [authGuard], data: {roles: [Roles.Admin]},  //Solo admin (RF-04)
         loadComponent: () => import('./components/paciente-component/paciente-component')
         .then(m => m.PacienteComponent)
-    },    
+    },
+    { path: 'admin',
+        canActivate: [authGuard], data: {roles: [Roles.Admin]},  //Solo admin (RF-03)
+        loadComponent: () => import('./components/admin-component/admin-component')
+        .then(m => m.AdminComponent)
+    },
+    { path: 'cita',
+        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico, Roles.Paciente]},  //Cada rol ve sus citas
+        loadComponent: () => import('./components/citas-component/citas-component')
+        .then(m => m.CitasComponent)
+    },
+    { path: 'changePassw',
+        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico, Roles.Paciente]},  //Cambio de contraseña propia
+        loadComponent: () => import('./components/forms/frm-cambiar-password/frm-cambiar-password')
+        .then(m => m.FrmCambiarPassword)
+    },
     { path: '403', loadComponent: () => import ('./components/error403-component/error403-component')
         .then(m => m.Error403Component)
     },

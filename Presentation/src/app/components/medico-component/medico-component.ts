@@ -14,6 +14,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { form, FormField } from '@angular/forms/signals';
+import { DialogoService } from '../../shared/services/dialogo-service';
+import { mensajeError } from '../../shared/helpers/mensaje-error';
+import { ultimoValor, valorSeguro } from '../../shared/helpers/recurso';
 type FilterForm = {
   nombre: string;
   especialidad: string;
@@ -41,6 +44,7 @@ export class MedicoComponent implements OnInit {
   dataSource = signal<MedicoModel[]>([]);
   srvMedico = inject(MedicoService);
   private readonly srvPrint = inject(PrintService);
+  private readonly srvDialogo = inject(DialogoService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
 
@@ -48,7 +52,8 @@ export class MedicoComponent implements OnInit {
   readonly opcionesPagina = [5, 10, 20];
   pageIndex = signal(0);
   pageSize = signal(5);
-  totalMedicos = computed(() => this.srvMedico.medicos.value()?.pagination?.total ?? 0);
+  private readonly listado = ultimoValor(this.srvMedico.medicos);
+  totalMedicos = computed(() => this.listado()?.pagination?.total ?? 0);
 
   objFilter = signal<FilterForm>({
     nombre : '',
@@ -65,7 +70,7 @@ export class MedicoComponent implements OnInit {
 
   constructor() {
     effect(() => {
-      const respuesta = this.srvMedico.medicos.value();
+      const respuesta = valorSeguro(this.srvMedico.medicos);
       if (respuesta !== undefined) {
         this.dataSource.set(respuesta.data);
       }
@@ -170,17 +175,36 @@ export class MedicoComponent implements OnInit {
 
     this.srvMedico.buscarPorId(id);
   }
-  onInfo(medico: number) {
-
-    console.log('Ver cliente:', medico);
+  onInfo(medico: MedicoModel) {
+    this.srvDialogo.alertar('info',
+      `${medico.nombre_completo} · ${medico.especialidad_nombre ?? ''} · ${medico.licencia} · ${medico.telefono ?? ''}`);
   }
-  onDelete(medico: number) {
-    // Implementar la lógica para eliminar el cliente
-    console.log('Eliminar cliente:', medico);
+  onDelete(medico: MedicoModel) {
+    this.srvDialogo
+      .confirmar(`¿Eliminar al médico ${medico.nombre_completo}? También se eliminará su usuario.`, ' Eliminar ', 'delete')
+      .subscribe((confirmado) => {
+        if (!confirmado || medico.id === undefined) {
+          return;
+        }
+        this.srvMedico.eliminar(medico.id).subscribe({
+          next: () => {
+            this.srvMedico.medicos.reload();
+            this.srvDialogo.alertar('check', 'Médico eliminado');
+          },
+          error: (error) => this.srvDialogo.alertar('error', mensajeError(error, 'No se pudo eliminar el médico.')),
+        });
+      });
   }
-  onResetPassw(medico: number) {
-    // Implementar la lógica para restablecer la contraseña del cliente
-    console.log('Restablecer contraseña del cliente:', medico);
+  onResetPassw(medico: MedicoModel) {
+    if (medico.usuario_id === undefined) {
+      this.srvDialogo.alertar('error', 'El médico no tiene un usuario asociado.');
+      return;
+    }
+    this.srvDialogo.resetearPassword(medico.usuario_id, medico.nombre_completo).subscribe((ok) => {
+      if (ok) {
+        this.srvDialogo.alertar('check', 'Contraseña temporal asignada');
+      }
+    });
   }
   onPrint(): void {
     const columnas = ['Id', 'Nombre', 'Especialidad', 'Licencia', 'Teléfono'];

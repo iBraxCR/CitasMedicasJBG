@@ -1,0 +1,75 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmCita" [formRoot]="frmCita" class="grid gap-4 py-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Paciente</mat-label>
+      <select matNativeControl [formField]="frmCita.paciente_id">
+        <option value="" disabled>Seleccione un paciente</option>
+        @for (paciente of data.pacientes; track paciente.id) {
+          <option [value]="'' + paciente.id">{{ paciente.nombre }}</option>
+        }
+      </select>
+      @if (frmCita.paciente_id().touched() && frmCita.paciente_id().invalid()) {
+        @for (error of frmCita.paciente_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Médico</mat-label>
+      <select matNativeControl [formField]="frmCita.medico_id">
+        <option value="" disabled>Seleccione un médico</option>
+        @for (medico of data.medicos; track medico.id) {
+          <option [value]="'' + medico.id">{{ medico.nombre }}</option>
+        }
+      </select>
+      @if (frmCita.medico_id().touched() && frmCita.medico_id().invalid()) {
+        @for (error of frmCita.medico_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <div class="grid grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha</mat-label>
+        <input matInput type="date" [min]="hoy" [formField]="frmCita.fecha" />
+        @if (frmCita.fecha().touched() && frmCita.fecha().invalid()) {
+          @for (error of frmCita.fecha().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Hora</mat-label>
+        <input matInput type="time" [formField]="frmCita.hora" />
+        @if (frmCita.hora().touched() && frmCita.hora().invalid()) {
+          @for (error of frmCita.hora().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Motivo (opcional)</mat-label>
+      <textarea matInput rows="3" [formField]="frmCita.motivo"></textarea>
+      <mat-hint align="end">{{ objCita().motivo.length }} / {{ motivoMax }}</mat-hint>
+      @if (frmCita.motivo().invalid()) {
+        @for (error of frmCita.motivo().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+  <button mat-flat-button type="submit" form="frmCita" [disabled]="frmCita().invalid()">Guardar</button>
+</mat-dialog-actions>

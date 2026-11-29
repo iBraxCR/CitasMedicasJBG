@@ -6,6 +6,8 @@
     bottom: 60px;
     left:0;
     right: 0;
+    /* la utilidad .container de Tailwind limita el ancho en pantallas grandes */
+    max-width: none;
 }
 .sidenav {
     display: flex;

@@ -1,0 +1,55 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  @if (isInfo) {
+    <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 py-4">
+      <dt class="font-semibold">Nombre</dt><dd>{{ objAdmin().nombre_completo }}</dd>
+      <dt class="font-semibold">Usuario</dt><dd>{{ objAdmin().username }}</dd>
+    </dl>
+  } @else {
+    <form id="frmAdmin" [formRoot]="frmAdmin" class="grid gap-4 py-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput placeholder="Nombre del administrativo" [formField]="frmAdmin.nombre_completo" />
+        @if (frmAdmin.nombre_completo().touched() && frmAdmin.nombre_completo().invalid()) {
+          @for (error of frmAdmin.nombre_completo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Usuario</mat-label>
+        <input matInput placeholder="Nombre de usuario" [formField]="frmAdmin.username" />
+        @if (frmAdmin.username().touched() && frmAdmin.username().invalid()) {
+          @for (error of frmAdmin.username().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      @if (!isEditing) {
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput type="password" autocomplete="new-password" [formField]="frmAdmin.password" />
+          @if (frmAdmin.password().touched() && frmAdmin.password().invalid()) {
+            @for (error of frmAdmin.password().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  @if (isInfo) {
+    <button mat-flat-button type="button" [mat-dialog-close]="false">Cerrar</button>
+  } @else {
+    <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button type="submit" form="frmAdmin" [disabled]="frmAdmin().invalid()">Guardar</button>
+  }
+</mat-dialog-actions>
