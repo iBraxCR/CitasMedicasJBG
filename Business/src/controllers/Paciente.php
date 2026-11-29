@@ -81,10 +81,20 @@ class Paciente {
 
     public function update(Request $request, Response $response, array $args): Response {
         try {
-            $dataService = $this->container->get(DataService::class);
+            $request->getBody()->rewind();
             $body = (string) $request->getBody();
-            $upstream = $dataService->put('pacientes/' . rawurlencode($args['id']), $body);
+            $data = json_decode($body, true);
+            if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
+                return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 422);
+            }
 
+            $errors = (new PacienteValidator())->validateUpdate($data);
+            if ($errors !== []) {
+                return $this->json($response, ['errors' => $errors], 422);
+            }
+
+            $dataService = $this->container->get(DataService::class);
+            $upstream = $dataService->put('pacientes/' . rawurlencode($args['id']), json_encode($data, JSON_THROW_ON_ERROR));
 
             return $this->proxy($response, $upstream);
 

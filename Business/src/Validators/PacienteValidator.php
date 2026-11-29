@@ -50,9 +50,25 @@ final class PacienteValidator {
     }
 
     public function validate(array $data): array {
-        $errores = [];
+        return $this->validarCampos($data, array_keys($this->reglas()));
+    }
 
-        foreach ($this->reglas() as $campo => $config) {
+    /** Al modificar no se cambian username ni contraseña (la contraseña se resetea aparte). */
+    public function validateUpdate(array $data): array {
+        $errores = [];
+        foreach (['username', 'password'] as $campo) {
+            if (array_key_exists($campo, $data)) {
+                $errores[$campo] = 'Este campo no se puede modificar en un paciente.';
+            }
+        }
+        return $errores + $this->validarCampos($data, ['cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono']);
+    }
+
+    private function validarCampos(array $data, array $campos): array {
+        $errores = [];
+        $reglas = array_intersect_key($this->reglas(), array_flip($campos));
+
+        foreach ($reglas as $campo => $config) {
             $valor = $data[$campo] ?? null;
             $regla = $config['regla'];
             $mensaje = $config['mensaje'];

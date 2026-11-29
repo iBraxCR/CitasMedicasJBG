@@ -8,7 +8,9 @@ $container->set('config', function() {
         // Clave distinta para el token de refresco: así no sirve como token de acceso.
         // Si falta KEY_REF (imagen sin reconstruir) se deriva una clave diferente de KEY.
         'key_ref' => $_ENV['KEY_REF'] ?? hash('sha256', $_ENV['KEY'] . '|refresh'),
-        'jwt_ref_ttl' => (int) ($_ENV['JWT_REF_TTL'] ?? 604800)
+        'jwt_ref_ttl' => (int) ($_ENV['JWT_REF_TTL'] ?? 604800),
+        // RF-02: horas mínimas de anticipación para que un paciente cancele su cita
+        'horas_min_cancelacion' => max(0, (int) ($_ENV['CITAS_HORAS_MIN_CANCELACION'] ?? 24)),
     ];
 });
 $container->set(\App\Services\DataService::class, function($container) {

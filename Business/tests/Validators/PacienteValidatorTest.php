@@ -66,6 +66,22 @@ final class PacienteValidatorTest extends TestCase
         ];
     }
 
+    public function testAcceptsAValidUpdateWithoutCredentials(): void
+    {
+        $patient = $this->validPatient();
+        unset($patient['username'], $patient['password']);
+
+        self::assertSame([], $this->validator->validateUpdate($patient));
+    }
+
+    public function testRejectsCredentialsOnUpdate(): void
+    {
+        $errors = $this->validator->validateUpdate($this->validPatient());
+
+        self::assertArrayHasKey('username', $errors);
+        self::assertArrayHasKey('password', $errors);
+    }
+
     private function validPatient(): array
     {
         return [

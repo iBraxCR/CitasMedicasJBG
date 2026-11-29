@@ -22,10 +22,6 @@ final class DataService {
         return $this->client->request('GET', ltrim($path, '/'),
             ['query' => $query]);
     }
- /*    public function filter(string $path, array $query = []) {
-        return $this->client->request('GET', ltrim($path, '/'),
-            ['query' => $query]);
-    } */
     public function post(string $path, string $body): ResponseInterface {
         return $this->client->request('POST', ltrim($path, '/'),
             ['body' => $body,
@@ -34,6 +30,12 @@ final class DataService {
     }
     public function put(string $path, string $body): ResponseInterface {
         return $this->client->request('PUT', ltrim($path, '/'),
+            ['body' => $body,
+             'headers' => ['Content-Type' => 'application/json']
+             ]);
+    }
+    public function patch(string $path, string $body = '{}'): ResponseInterface {
+        return $this->client->request('PATCH', ltrim($path, '/'),
             ['body' => $body,
              'headers' => ['Content-Type' => 'application/json']
              ]);
